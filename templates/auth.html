@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    <title>Student Login | AI MCQ Generator</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 440px;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .auth-logo {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 14px;
+            background: #4f46e5;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .auth-header h1 {
+            font-size: 25px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .auth-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background: #f1f5f9;
+            border-radius: 9px;
+            padding: 5px;
+        }
+
+        .auth-tabs button {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #64748b;
+            background: transparent;
+        }
+
+        .auth-tabs button.active {
+            background: white;
+            color: #4338ca;
+            box-shadow: 0 2px 7px rgba(0,0,0,0.07);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #4f46e5;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 14px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-submit:hover {
+            background: #4338ca;
+        }
+
+        .auth-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .auth-message {
+            min-height: 20px;
+            margin: 15px 0;
+            font-size: 13px;
+            text-align: center;
+            color: #dc2626;
+        }
+
+        .auth-message.success {
+            color: #15803d;
+        }
+
+        .auth-footer {
+            margin-top: 22px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .password-hint {
+            display: block;
+            margin-top: 6px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-header">
+
+            <div class="auth-logo">AI</div>
+
+            <h1>AI MCQ Generator</h1>
+
+            <p>Your personal AI-powered learning platform.</p>
+
+        </div>
+
+
+        <!-- Login / Registration Tabs -->
+
+        <div class="auth-tabs">
+
+            <button
+                type="button"
+                id="loginTab"
+                class="active"
+            >
+                Login
+            </button>
+
+            <button
+                type="button"
+                id="registerTab"
+            >
+                Create Account
+            </button>
+
+        </div>
+
+
+        <!-- LOGIN FORM -->
+
+        <form id="loginForm" class="auth-form active">
+
+            <div class="form-group">
+
+                <label for="loginIdentifier">
+                    Username or Email
+                </label>
+
+                <input
+                    type="text"
+                    id="loginIdentifier"
+                    name="identifier"
+                    placeholder="Enter username or email"
+                    autocomplete="username"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="loginPassword">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="loginPassword"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="auth-submit"
+                id="loginButton"
+            >
+                Login
+            </button>
+
+        </form>
+
+
+        <!-- REGISTRATION FORM -->
+
+        <form id="registerForm" class="auth-form">
+
+            <div class="form-group">
+
+                <label for="registerUsername">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="registerUsername"
+                    name="username"
+                    minlength="3"
+                    maxlength="30"
+                    pattern="[a-zA-Z0-9_-]{3,30}"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                    required
+                >
+
+                <small class="password-hint">
+                    3–30 characters: letters, numbers, _ or -
+                </small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="registerEmail">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="registerEmail"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="registerPassword">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        name="password"
+                        minlength="8"
+                        maxlength="128"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="registerPassword"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+                <small class="password-hint">
+                    Password must contain at least 8 characters.
+                </small>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="auth-submit"
+                id="registerButton"
+            >
+                Create Account
+            </button>
+
+        </form>
+
+
+        <p id="authMessage" class="auth-message"></p>
+
+
+        <div class="auth-footer">
+            © 2026 AI MCQ Generator | Powered by Artificial Intelligence
+        </div>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
+</body>
+
+</html>

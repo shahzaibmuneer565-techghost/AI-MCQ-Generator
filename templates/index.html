@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>AI MCQ Generator</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <!-- =====================================
+         NAVIGATION BAR
+    ====================================== -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            <span class="logo-icon">AI</span>
+            <span>MCQ Generator</span>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="/">Home</a>
+
+            <a href="#generator">Generate Quiz</a>
+
+            <a href="#history">Quiz History</a>
+
+            <a href="#analytics">Performance Analytics</a>
+
+            <a href="/profile">My Profile</a>
+
+            <span id="currentUserDisplay"></span>
+
+            <button
+                type="button"
+                id="logoutBtn"
+                class="history-refresh"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main class="container">
+
+
+        <!-- =================================
+             HERO SECTION
+        ================================== -->
+
+        <section class="hero">
+
+            <div class="tag">
+                AI POWERED LEARNING
+            </div>
+
+            <h1>
+                Turn Your Study Materials Into
+                <span>Smart MCQs</span>
+            </h1>
+
+            <p>
+                Upload your study documents and let Artificial
+                Intelligence generate customized multiple-choice
+                questions in seconds.
+            </p>
+
+        </section>
+
+
+        <!-- =================================
+             GENERATOR SECTION
+        ================================== -->
+
+        <section class="generator" id="generator">
+
+            <div class="section-heading">
+
+                <h2>Create Your Quiz</h2>
+
+                <p>
+                    Upload your study material and customize your quiz.
+                </p>
+
+            </div>
+
+
+            <form
+                id="quizForm"
+                method="POST"
+                action="/generate"
+                enctype="multipart/form-data"
+            >
+
+                <!-- FILE UPLOAD -->
+
+                <div class="upload-box" id="dropArea">
+
+                    <div class="upload-icon">↑</div>
+
+                    <h3>Upload Your Study Material</h3>
+
+                    <p>
+                        Drag and drop your file here or
+
+                        <label for="fileInput" class="browse">
+                            Browse Files
+                        </label>
+                    </p>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        name="file"
+                        accept=".pdf,.docx,.txt"
+                        hidden
+                    >
+
+                    <small>
+                        Supported formats: PDF, DOCX, TXT
+                    </small>
+
+
+                    <!-- SELECTED FILE PREVIEW -->
+
+                    <div
+                        id="filePreview"
+                        class="file-preview"
+                        hidden
+                    >
+
+                        <span>📄</span>
+
+                        <span id="fileName"></span>
+
+                        <button
+                            type="button"
+                            id="removeFile"
+                        >
+                            Remove
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUIZ SETTINGS -->
+
+                <div class="settings">
+
+
+                    <!-- TIME LIMIT -->
+
+                    <div class="setting-group">
+
+                        <label for="quizTimeLimit">
+                            Quiz Time Limit
+                        </label>
+
+                        <select
+                            id="quizTimeLimit"
+                            name="quiz_time_limit"
+                        >
+
+                            <option value="0">
+                                No Time Limit
+                            </option>
+
+                            <option value="5">
+                                5 Minutes
+                            </option>
+
+                            <option value="10" selected>
+                                10 Minutes
+                            </option>
+
+                            <option value="15">
+                                15 Minutes
+                            </option>
+
+                            <option value="20">
+                                20 Minutes
+                            </option>
+
+                            <option value="30">
+                                30 Minutes
+                            </option>
+
+                        </select>
+
+                        <small>
+                            The timer starts after MCQs are generated.
+                        </small>
+
+                    </div>
+
+
+                    <!-- QUESTION COUNT -->
+
+                    <div class="setting-group">
+
+                        <label for="questionCount">
+                            Number of Questions
+                        </label>
+
+                        <select
+                            id="questionCount"
+                            name="question_count"
+                        >
+
+                            <option value="5">5 Questions</option>
+
+                            <option value="10" selected>
+                                10 Questions
+                            </option>
+
+                            <option value="15">15 Questions</option>
+
+                            <option value="20">20 Questions</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DIFFICULTY -->
+
+                    <div class="setting-group">
+
+                        <label for="difficulty">
+                            Difficulty Level
+                        </label>
+
+                        <select
+                            id="difficulty"
+                            name="difficulty"
+                        >
+
+                            <option value="easy">Easy</option>
+
+                            <option value="medium" selected>
+                                Medium
+                            </option>
+
+                            <option value="hard">Hard</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOPIC SELECTION -->
+
+                <div class="setting-group topic-group">
+
+                    <label for="topic">
+                        Specific Topic (Optional)
+                    </label>
+
+                    <input
+                        type="text"
+                        id="topic"
+                        name="topic"
+                        maxlength="100"
+                        placeholder="Example: Python Loops, DBMS, Machine Learning"
+                    >
+
+                    <small>
+                        Leave empty to generate questions from the entire document.
+                    </small>
+
+                </div>
+
+
+                <!-- GENERATE BUTTON -->
+
+                <button
+                    type="submit"
+                    class="generate-btn"
+                    id="generateBtn"
+                >
+                    Generate MCQs →
+                </button>
+
+
+                <!-- STATUS MESSAGE -->
+
+                <p id="message" class="message"></p>
+
+
+                <!-- GENERATED QUESTIONS -->
+
+                <div id="results"></div>
+
+
+            </form>
+
+        </section>
+
+
+        <!-- =================================
+             QUIZ HISTORY
+        ================================== -->
+
+        <section class="history-section" id="history">
+
+            <div class="history-heading">
+
+                <div>
+
+                    <h2>Quiz History</h2>
+
+                    <p>
+                        View your previously generated quizzes.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="refreshHistory"
+                    class="history-refresh"
+                >
+                    Refresh History
+                </button>
+
+            </div>
+
+
+            <div id="historyList">
+
+                <p>Loading quiz history...</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             PERFORMANCE ANALYTICS
+        ================================== -->
+
+        <section class="analytics-section" id="analytics">
+
+            <div class="section-heading">
+
+                <h2>Performance Analytics</h2>
+
+                <p>
+                    Track your quiz performance and monitor your progress.
+                </p>
+
+            </div>
+
+
+            <!-- STATISTICS CARDS -->
+
+            <div
+                id="analyticsSummary"
+                class="analytics-grid"
+            >
+
+                <p>Loading performance statistics...</p>
+
+            </div>
+
+
+            <!-- PERFORMANCE CHART -->
+
+            <div class="analytics-chart-wrapper">
+
+                <h3>Recent Quiz Performance</h3>
+
+                <p>
+                    Your scores across your recent quiz attempts.
+                </p>
+
+                <div
+                    id="analyticsChart"
+                    class="analytics-chart"
+                >
+
+                    <p>Loading performance chart...</p>
+
+                </div>
+
+            </div>
+
+
+            <!-- REFRESH ANALYTICS -->
+
+            <button
+                type="button"
+                id="refreshAnalytics"
+                class="history-refresh"
+            >
+                Refresh Analytics
+            </button>
+
+        </section>
+
+
+        <!-- =================================
+             QUIZ ATTEMPT HISTORY
+        ================================== -->
+
+        <section
+            class="history-section"
+            id="attemptHistory"
+        >
+
+            <div class="history-heading">
+
+                <div>
+
+                    <h2>Quiz Attempt History</h2>
+
+                    <p>
+                        Track your previous quiz scores and performance.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="refreshAttempts"
+                    class="history-refresh"
+                >
+                    Refresh Attempts
+                </button>
+
+            </div>
+
+
+            <div id="attemptHistoryList">
+
+                <p>Loading attempt history...</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             FEATURES SECTION
+        ================================== -->
+
+        <section class="features" id="about">
+
+            <h2>Why Use AI MCQ Generator?</h2>
+
+            <div class="feature-grid">
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">⚡</div>
+
+                    <h3>Fast Generation</h3>
+
+                    <p>
+                        Generate questions from your study materials quickly.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">🎯</div>
+
+                    <h3>Customizable</h3>
+
+                    <p>
+                        Choose your preferred difficulty and question count.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">📄</div>
+
+                    <h3>Multiple Formats</h3>
+
+                    <p>
+                        Upload PDF, DOCX and TXT study documents.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer>
+
+        <p>
+            © 2026 AI MCQ Generator | Powered by Artificial Intelligence
+        </p>
+
+    </footer>
+
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script src="{{ url_for('static', filename='js/account.js') }}"></script>
+
+</body>
+
+</html>
